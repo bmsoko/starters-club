@@ -123,8 +123,8 @@
   }
 
   const UNIT_LABELS = { listening: 'Listening', vocabulary: 'Vocabulary', grammar: 'Grammar', reading: 'Reading', writing: 'Writing' }
-  SC.unitScreens = () => {
-    const U = D().unit4
+  SC.unitScreens = (key = 'unit4') => {
+    const U = D()[key]
     if (!U) return []
     return Object.keys(UNIT_LABELS).flatMap((sec) =>
       SC.shuffle(U.items[sec] || []).slice(0, U.counts[sec] || 0).map((q) => screen({ taskId: sec, label: UNIT_LABELS[sec], help: '' }, q)))
@@ -141,7 +141,7 @@
   }
 
   SC.examTitle = (examId) =>
-    findMock(examId)?.title || (examId.startsWith('vocab:') ? vocabTitle(examId.slice(6)) : '') || (examId.startsWith('new:') ? `${PAPER_NAME[examId.slice(4)]} · New mock exam` : '') || (examId === 'U4' ? D().unit4?.title : '') || (examId === 'task:S' ? 'Quick speaking' : '') ||
+    findMock(examId)?.title || (examId.startsWith('vocab:') ? vocabTitle(examId.slice(6)) : '') || (examId.startsWith('new:') ? `${PAPER_NAME[examId.slice(4)]} · New mock exam` : '') || (examId === 'U4' ? D().unit4?.title : '') || (examId === 'U456' ? D().units456?.title : '') || (examId === 'task:S' ? 'Quick speaking' : '') ||
     (examId.startsWith('task:') ? `Practice · ${D()[paperOfTask(examId.slice(5))]?.tasks[examId.slice(5)]?.label}` : examId)
 
   // ---------------------------------------------------------------- DOM
@@ -228,6 +228,13 @@
       h('p', { class: 'muted' }, 'Listening, vocabulary, grammar, reading and writing · about 6 minutes'),
       h('p', {}, lastBest('U4')),
       h('button', { class: 'primary', onclick: () => SC.startRun('U4', SC.unitScreens(), U.title, 'unit4') }, 'Start Unit 4 ▶'))
+    const T = D().units456
+    if (!T || !$('units456Area')) return
+    $('units456Area').replaceChildren(
+      h('p', { class: 'muted' }, 'Weather, the house, animals, comparatives, superlatives, mine/his/hers, above/below/near/opposite · about 10 minutes'),
+      h('p', { class: 'muted' }, 'Every test is different: new random questions each time.'),
+      h('p', {}, lastBest('U456')),
+      h('button', { class: 'primary', onclick: () => SC.startRun('U456', SC.unitScreens('units456'), T.title, 'units456') }, 'Start the test ▶'))
   }
 
   const renderSpeaking = () => {
@@ -243,7 +250,7 @@
   }
 
   const renderAll = () => { renderMocks(); renderTasks(); renderHistory(); renderUnit(); renderSpeaking(); if (SC.renderVocab) SC.renderVocab() }
-  SC.onShow = (v) => { if (SC.stopAudio) SC.stopAudio(); if (['mocks', 'tasks', 'progress', 'unit4', 'speaking', 'vocab'].includes(v)) renderAll() }
+  SC.onShow = (v) => { if (SC.stopAudio) SC.stopAudio(); if (['mocks', 'tasks', 'progress', 'unit4', 'units456', 'speaking', 'vocab'].includes(v)) renderAll() }
   document.addEventListener('DOMContentLoaded', renderAll)
   if (document.readyState !== 'loading') renderAll()
 })(globalThis)
